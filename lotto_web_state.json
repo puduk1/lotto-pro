@@ -1,0 +1,159 @@
+{
+  "opt_recent_n": 100,
+  "opt_logic_type": "Hot+Cold 혼합",
+  "opt_ai_base": "통산",
+  "opt_ai_game_cnt": 3,
+  "opt_user_game_cnt": 3,
+  "opt_inc_wave": true,
+  "opt_ai_exc_cnt": 1,
+  "opt_use_learning": true,
+  "opt_hmc_split": "15 / 15 / 15 균등",
+  "opt_hmc_mode": "직접 비율 지정 (일부 랜덤 가능)",
+  "opt_hmc_hot": "2",
+  "opt_hmc_mid": "랜덤",
+  "opt_hmc_cold": "랜덤",
+  "opt_sec_1": "랜덤",
+  "opt_sec_2": "랜덤",
+  "opt_sec_3": "랜덤",
+  "opt_sec_4": "0",
+  "opt_inc_nums": [],
+  "opt_exc_nums": [
+    16,
+    18,
+    19,
+    42
+  ],
+  "opt_sum_range": [
+    129,
+    155
+  ],
+  "opt_fsum_range": [
+    67,
+    81
+  ],
+  "opt_ac_range": [
+    6,
+    9
+  ],
+  "opt_odd_filter": "4:2",
+  "opt_carry_filter": "1개 포함",
+  "opt_max_consec": 0,
+  "opt_max_last_digit": 3,
+  "opt_sim_n": 300,
+  "extracted_games": [
+    {
+      "numbers": [
+        3,
+        9,
+        31,
+        33,
+        38,
+        40
+      ],
+      "sum": 154,
+      "fsum100": 87,
+      "odd_even": "4:2",
+      "ac": 8,
+      "consec": 0,
+      "carry": 2,
+      "sec": "2:0:0:4",
+      "hmc": "4:0:2",
+      "sim_score": 449,
+      "tag": "🤖 AI 300회 엄선 (통산)",
+      "reason": "합의도 449점 | [통산 기준 + 🧠모의학습 보정] 1구간 반등보정, 3구간 과열축소, 4구간 반등보정"
+    },
+    {
+      "numbers": [
+        7,
+        9,
+        18,
+        33,
+        41,
+        42
+      ],
+      "sum": 150,
+      "fsum100": 84,
+      "odd_even": "4:2",
+      "ac": 8,
+      "consec": 1,
+      "carry": 2,
+      "sec": "2:1:0:3",
+      "hmc": "4:0:2",
+      "sim_score": 421,
+      "tag": "🤖 AI 300회 엄선 (통산)",
+      "reason": "합의도 421점 | [통산 기준 + 🧠모의학습 보정] 1구간 반등보정, 3구간 과열축소, 4구간 반등보정"
+    },
+    {
+      "numbers": [
+        11,
+        21,
+        23,
+        25,
+        26,
+        30
+      ],
+      "sum": 136,
+      "fsum100": 74,
+      "odd_even": "4:2",
+      "ac": 7,
+      "consec": 1,
+      "carry": 1,
+      "sec": "0:1:5:0",
+      "hmc": "2:0:4",
+      "sim_score": 958,
+      "tag": "👤 내 조건 262회 엄선 (H:M:C 2:랜덤:랜덤 / 구간(R:R:R:0))",
+      "reason": "합의도 958점"
+    },
+    {
+      "numbers": [
+        11,
+        17,
+        23,
+        25,
+        26,
+        30
+      ],
+      "sum": 132,
+      "fsum100": 74,
+      "odd_even": "4:2",
+      "ac": 9,
+      "consec": 1,
+      "carry": 1,
+      "sec": "0:2:4:0",
+      "hmc": "2:0:4",
+      "sim_score": 929,
+      "tag": "👤 내 조건 262회 엄선 (H:M:C 2:랜덤:랜덤 / 구간(R:R:R:0))",
+      "reason": "합의도 929점"
+    },
+    {
+      "numbers": [
+        13,
+        17,
+        21,
+        23,
+        26,
+        30
+      ],
+      "sum": 130,
+      "fsum100": 76,
+      "odd_even": "4:2",
+      "ac": 6,
+      "consec": 0,
+      "carry": 1,
+      "sec": "0:2:4:0",
+      "hmc": "2:0:4",
+      "sim_score": 928,
+      "tag": "👤 내 조건 262회 엄선 (H:M:C 2:랜덤:랜덤 / 구간(R:R:R:0))",
+      "reason": "합의도 928점"
+    }
+  ],
+  "sim_top6": [
+    17,
+    21,
+    23,
+    26,
+    29,
+    30
+  ],
+  "sim_total_runs": 562
+}
