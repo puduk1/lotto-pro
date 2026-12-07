@@ -63,11 +63,55 @@ DEFAULT_SETTINGS = {
 st.markdown("""
 <style>
 .block-container { padding-top: 1.5rem; }
+
+/* 최상단 고정 내비게이션 바 (불투명 배경 고정) */
 div[data-testid="stVerticalBlock"] > div:has(div.sticky-nav-anchor) {
-    position: sticky; top: 2.8rem; z-index: 999;
-    background-color: var(--background-color); padding: 6px 0 8px 0;
-    border-bottom: 1px solid rgba(128,128,128,0.28);
+    position: sticky;
+    top: 2.8rem;
+    z-index: 999;
+    background-color: #0E1117 !important;
+    padding: 6px 0 8px 0;
+    border-bottom: 1px solid rgba(128,128,128,0.32);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
 }
+@media (prefers-color-scheme: light) {
+    div[data-testid="stVerticalBlock"] > div:has(div.sticky-nav-anchor) {
+        background-color: #FFFFFF !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+}
+
+/* 모바일(768px 이하) 전용: 5개 탭 가로 1줄 강제 유지 + 콤팩트 사이즈 */
+@media (max-width: 768px) {
+    .block-container { padding-top: 1rem; padding-left: 0.7rem; padding-right: 0.7rem; }
+    div[data-testid="stVerticalBlock"] > div:has(div.sticky-nav-anchor) {
+        top: 2.6rem;
+        padding: 4px 0 6px 0;
+    }
+    div[data-testid="stVerticalBlock"] > div:has(div.sticky-nav-anchor) div[data-testid="stHorizontalBlock"] {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+    }
+    div[data-testid="stVerticalBlock"] > div:has(div.sticky-nav-anchor) div[data-testid="column"],
+    div[data-testid="stVerticalBlock"] > div:has(div.sticky-nav-anchor) div[data-testid="stColumn"] {
+        min-width: 0 !important;
+        flex: 1 1 0 !important;
+        width: 20% !important;
+    }
+    div[data-testid="stVerticalBlock"] > div:has(div.sticky-nav-anchor) button {
+        padding: 4px 2px !important;
+        min-height: 38px !important;
+        border-radius: 8px !important;
+    }
+    div[data-testid="stVerticalBlock"] > div:has(div.sticky-nav-anchor) button p {
+        font-size: 10.5px !important;
+        line-height: 1.15 !important;
+        white-space: pre-wrap !important;
+        word-break: keep-all !important;
+    }
+}
+
 .ball { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; color:#fff; font-weight:700; font-size:15px; margin:2px; box-shadow:0 2px 4px rgba(0,0,0,0.25); cursor:default; }
 .ball-sm { width:28px; height:28px; font-size:12px; margin:2px; }
 .ball-xs { width:25px; height:25px; font-size:11px; margin:1.5px; }
