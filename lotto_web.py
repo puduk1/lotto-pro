@@ -396,6 +396,32 @@ def calc_absent_streaks(history, all_sorted):
         streaks[n] = gap
     return streaks
 
+def calc_alltime_longest_absent_top5(history, all_sorted, top_n=5):
+    """역대 전체 회차 중 가장 길었던 연속 미출현 기록 Top N 산출"""
+    asc = sorted(all_sorted)
+    if not asc:
+        return []
+    records = []
+    for n in range(1, 46):
+        cur_len = 0
+        start_d = None
+        prev_k = asc[0]
+        for k in asc:
+            if n in history[str(k)]["numbers"]:
+                if cur_len > 0:
+                    records.append((cur_len, n, start_d, prev_k, False))
+                    cur_len = 0
+                    start_d = None
+            else:
+                if cur_len == 0:
+                    start_d = k
+                cur_len += 1
+            prev_k = k
+        if cur_len > 0:
+            records.append((cur_len, n, start_d, asc[-1], True))
+    records.sort(key=lambda x: (-x[0], x[1], x[2]))
+    return records[:top_n]
+
 def calc_companion_and_rival(history, all_sorted, target_nums):
     if not target_nums: return [], []
     t_set = set(target_nums)
@@ -935,7 +961,6 @@ with st.sidebar:
     c_b1, c_b2 = st.columns(2)
     bot_start, bot_end = c_b1.number_input("❄️ Bot 시작", 1, 45, 1), c_b2.number_input("❄️ Bot 끝", 1, 45, 10)
 
-    # 클라우드 배포용 원클릭 백업 / 복원
     st.divider()
     with st.expander("💾 클라우드 백업 / 복원", expanded=False):
         st.caption("구매 기록 · AI 학습 가중치 · 현재 필터 설정을 파일 1개로 저장하거나 불러옵니다.")
@@ -1009,16 +1034,34 @@ if cur_page == PAGES[0]:
             st.markdown(f"**❄️ [최근 {len(target_keys)}회] 저출현 Bottom {bot_start}~{bot_end}위** *(번호순 · 마우스 오버 시 횟수/순위)*")
             st.markdown(render_balls(sorted(bot_slice), size="sm", tooltips=bot_tips), unsafe_allow_html=True)
 
+    alltime_top5 = calc_alltime_longest_absent_top5(history, all_sorted, top_n=5)
     with st.container(border=True):
         if long_absent_list:
             la_tips = {n: f"{n}번 · 현재 {g}주 연속 미출현" for n, g in long_absent_list}
             la_txt = " · ".join(f"**{n}번**({g}주)" for n, g in long_absent_list)
-            st.markdown(f"**⏳ 장기 미출현수 (10주 이상 잠수 중인 번호: {len(long_absent_list)}개)** — {la_txt}")
+            st.markdown(f"**⏳ 현재 장기 미출현수 (10주 이상 잠수 중인 번호: {len(long_absent_list)}개)** — {la_txt}")
             la_c1, la_c2 = st.columns([4, 2])
             la_c1.markdown(render_balls(sorted([n for n, _ in long_absent_list]), size="sm", tooltips=la_tips), unsafe_allow_html=True)
             la_c2.selectbox("🎯 장기 미출현수 필터 (추천 탭 연동)", ABSENT_FILTER_OPTS, key="opt_long_absent_filter")
         else:
             st.caption("⏳ 현재 10주 이상 연속 미출현 중인 번호가 없습니다.")
+
+        if alltime_top5:
+            st.divider()
+            st.markdown("**🏆 역대 최장기 미출현 기록 Top 5**")
+            t5_cols = st.columns(5)
+            for idx_t, (gap_len, num_v, s_drw, e_drw, is_now) in enumerate(alltime_top5, 1):
+                now_tag = " (진행중)" if is_now else ""
+                with t5_cols[idx_t - 1]:
+                    st.markdown(
+                        f'<div style="padding:8px; border-radius:8px; background:rgba(148,163,184,0.12); text-align:center;">'
+                        f'<div style="font-size:12px; color:#94A3B8; font-weight:700; margin-bottom:4px;">Top {idx_t}</div>'
+                        f'{render_balls([num_v], size="sm")}'
+                        f'<div style="font-size:13px; font-weight:700; margin-top:4px;">{gap_len}주 연속{now_tag}</div>'
+                        f'<div style="font-size:11.5px; color:#9CA3AF;">{s_drw}~{e_drw}회차</div>'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
 
     ao_r, ae_r, _, _ = calc_odd_even_stats(history, all_sorted[:recent_flow_n])
     ao_a, ae_a, po_a, _ = calc_odd_even_stats(history, all_sorted)
