@@ -422,6 +422,31 @@ def calc_alltime_longest_absent_top5(history, all_sorted, top_n=5):
     records.sort(key=lambda x: (-x[0], x[1], x[2]))
     return records[:top_n]
 
+def calc_long_absent_hit_history(history, all_sorted, n_recent=10, threshold=10):
+    """최근 N회차 각각에 대해 직전 회차 기준 장기 미출현수(threshold주+)의 실제 등장 여부 집계"""
+    rows = []
+    hit_draws = 0
+    for k in all_sorted[:n_recent]:
+        prior_sorted = [d for d in all_sorted if d < k]
+        if not prior_sorted:
+            continue
+        prior_streaks = calc_absent_streaks(history, prior_sorted)
+        la_before = sorted([(n, g) for n, g in prior_streaks.items() if g >= threshold], key=lambda x: (-x[1], x[0]))
+        la_map = dict(la_before)
+        actual_nums = history[str(k)]["numbers"]
+        hits = [(n, la_map[n]) for n in actual_nums if n in la_map]
+        if hits:
+            hit_draws += 1
+        before_str = ", ".join(f"{n}({g}주)" for n, g in la_before) if la_before else "없음"
+        hit_str = ", ".join(f"{n}번({g}주 만)" for n, g in hits) if hits else "-"
+        rows.append({
+            "회차": f"{k}회",
+            "직전 기준 10주+ 미출현 번호": before_str,
+            "등장 여부": f"✅ {len(hits)}개 등장" if hits else "❌ 미등장",
+            "등장한 번호": hit_str,
+        })
+    return rows, hit_draws
+
 def calc_companion_and_rival(history, all_sorted, target_nums):
     if not target_nums: return [], []
     t_set = set(target_nums)
@@ -1035,6 +1060,7 @@ if cur_page == PAGES[0]:
             st.markdown(render_balls(sorted(bot_slice), size="sm", tooltips=bot_tips), unsafe_allow_html=True)
 
     alltime_top5 = calc_alltime_longest_absent_top5(history, all_sorted, top_n=5)
+    la_hit_rows, la_hit_cnt = calc_long_absent_hit_history(history, all_sorted, n_recent=10, threshold=10)
     with st.container(border=True):
         if long_absent_list:
             la_tips = {n: f"{n}번 · 현재 {g}주 연속 미출현" for n, g in long_absent_list}
@@ -1062,6 +1088,12 @@ if cur_page == PAGES[0]:
                         f'</div>',
                         unsafe_allow_html=True,
                     )
+
+        if la_hit_rows:
+            st.divider()
+            hit_rate = (la_hit_cnt / len(la_hit_rows)) * 100
+            st.markdown(f"**📋 최근 10회차 장기 미출현수(10주+) 실제 등장 여부** *(최근 {len(la_hit_rows)}회 중 **{la_hit_cnt}회 등장 · {hit_rate:.0f}%**)*")
+            st.dataframe(pd.DataFrame(la_hit_rows), use_container_width=True, hide_index=True)
 
     ao_r, ae_r, _, _ = calc_odd_even_stats(history, all_sorted[:recent_flow_n])
     ao_a, ae_a, po_a, _ = calc_odd_even_stats(history, all_sorted)
